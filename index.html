@@ -208,16 +208,23 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 .pi-title { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); text-wrap: balance; }
 .pi-lede { margin: 0; font-size: var(--cds-font-size-body); line-height: 1.6; }
 .pi-lede b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
-.pi-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md) var(--cds-gap-xl); align-items: center; }
-.pi-ctl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; min-width: 0; }
-.pi-controls-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-.pi-range { flex: 1 1 160px; min-width: 140px; max-width: 280px; margin: 0; accent-color: var(--color-fg); cursor: pointer; }
+/* Controls: one block per slider (name and setting, slider, what it means and how to use it), two across when there is room. */
+.pi-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cds-gap-lg) var(--cds-gap-xl); }
+@container (min-width: 640px) { .pi-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pi-ctl { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.pi-ctl-head { display: flex; flex-wrap: wrap; gap: 2px var(--cds-gap-sm); align-items: baseline; }
+.pi-controls-label { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+.pi-help { margin: 0; max-width: 56ch; font-size: var(--cds-font-size-caption); line-height: 1.5; color: var(--cds-text-secondary); }
+.pi-help b { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+.pi-how { display: block; margin-top: 2px; }
+.pi-controls-note { grid-column: 1 / -1; }
+.pi-range { width: 100%; max-width: 360px; margin: 0; accent-color: var(--color-fg); cursor: pointer; }
 .pi-range:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 4px; border-radius: 2px; }
-.pi-budget-value { font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; min-width: 12ch; }
+.pi-budget-value { font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; color: var(--cds-text-secondary); }
 .pi-over { display: inline-block; width: 24px; height: 10px; border-radius: 2px; border: 1px solid var(--color-border-line); background: var(--pi-over); }
 .pi-table tr.is-over td.pi-price, .pi-table tr.is-overshare td.pi-share { color: var(--color-fg-muted); text-decoration: line-through; }
 /* Two-handle bedroom slider: two range inputs stacked over one drawn track; only their thumbs take the pointer. */
-.pi-dual { position: relative; flex: 1 1 150px; min-width: 130px; max-width: 220px; height: 40px; }
+.pi-dual { position: relative; width: 100%; max-width: 360px; height: 40px; }
 .pi-dual-track { position: absolute; left: 8px; right: 8px; top: 10px; height: 4px; border-radius: 2px; background: var(--color-border-line); }
 .pi-dual-fill { position: absolute; top: 0; bottom: 0; left: 0; right: 0; border-radius: 2px; background: var(--color-fg); }
 .pi-dual-input { position: absolute; left: 0; top: 0; width: 100%; height: 24px; margin: 0; background: transparent; pointer-events: none; -webkit-appearance: none; appearance: none; }
@@ -286,31 +293,44 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
   </header>
 
   <div class="pi-controls" id="controls">
-    <div class="pi-ctl" id="beds-control" role="group" aria-labelledby="beds-label">
-      <span class="pi-controls-label" id="beds-label">Bedrooms</span>
+    <div class="pi-ctl" id="beds-control" role="group" aria-labelledby="beds-label" aria-describedby="beds-help">
+      <div class="pi-ctl-head">
+        <span class="pi-controls-label" id="beds-label">Bedrooms</span>
+        <output class="pi-budget-value" data-draw="beds-value">—</output>
+      </div>
       <div class="pi-dual">
         <div class="pi-dual-track"><div class="pi-dual-fill"></div></div>
-        <input type="range" class="pi-dual-input pi-beds-input pi-beds-min" min="1" max="4" step="1" value="1" aria-label="Fewest bedrooms" aria-valuetext="1 bed">
-        <input type="range" class="pi-dual-input pi-beds-input pi-beds-max" min="1" max="4" step="1" value="4" aria-label="Most bedrooms" aria-valuetext="4 or more beds">
+        <input type="range" class="pi-dual-input pi-beds-input pi-beds-min" min="1" max="4" step="1" value="1" aria-label="Fewest bedrooms" aria-valuetext="1 bed" aria-describedby="beds-help">
+        <input type="range" class="pi-dual-input pi-beds-input pi-beds-max" min="1" max="4" step="1" value="4" aria-label="Most bedrooms" aria-valuetext="4 or more beds" aria-describedby="beds-help">
         <div class="pi-dual-ticks" aria-hidden="true"><span style="left: 0%">1</span><span style="left: 33.333%">2</span><span style="left: 66.667%">3</span><span style="left: 100%">4+</span></div>
       </div>
-      <output class="pi-budget-value" data-draw="beds-value">—</output>
+      <p class="pi-help" id="beds-help">Prices and rents are compared for homes with the same number of bedrooms, so a 2-bed sale is set against a 2-bed rent. <span class="pi-how"><b>How to use:</b> drag the two handles to choose one bedroom count, or a range such as 2 to 3. With the handles at 1 and 4+, the map shows all homes.</span></p>
     </div>
     <div class="pi-ctl" id="budget-control">
-      <label class="pi-controls-label" for="pi-budget">Budget</label>
-      <input type="range" class="pi-range pi-budget-input" id="pi-budget" min="0" max="37" step="1" value="37" aria-valuetext="Any price">
-      <output class="pi-budget-value" for="pi-budget" data-draw="budget-value">—</output>
+      <div class="pi-ctl-head">
+        <label class="pi-controls-label" for="pi-budget">Budget</label>
+        <output class="pi-budget-value" for="pi-budget" data-draw="budget-value">—</output>
+      </div>
+      <input type="range" class="pi-range pi-budget-input" id="pi-budget" min="0" max="37" step="1" value="37" aria-valuetext="Any price" aria-describedby="budget-help">
+      <p class="pi-help" id="budget-help">The most you would pay for a home. Councils where the typical price of the chosen homes is higher turn grey and leave the ranking. <span class="pi-how"><b>How to use:</b> drag left to lower your budget; drag all the way right for any price.</span></p>
     </div>
     <div class="pi-ctl" id="margin-control">
-      <label class="pi-controls-label" for="pi-margin">Profit margin</label>
-      <input type="range" class="pi-range pi-margin-input" id="pi-margin" min="40" max="100" step="5" value="100" aria-valuetext="100% (gross)">
-      <output class="pi-budget-value" for="pi-margin" data-draw="margin-value">—</output>
+      <div class="pi-ctl-head">
+        <label class="pi-controls-label" for="pi-margin">Profit margin</label>
+        <output class="pi-budget-value" for="pi-margin" data-draw="margin-value">—</output>
+      </div>
+      <input type="range" class="pi-range pi-margin-input" id="pi-margin" min="40" max="100" step="5" value="100" aria-valuetext="100% (gross)" aria-describedby="margin-help">
+      <p class="pi-help" id="margin-help">The share of the rent a landlord keeps after running costs such as letting fees, repairs, insurance and empty months. It turns gross yield into net yield; mortgage costs are not included. <span class="pi-how"><b>How to use:</b> drag left to allow for higher costs; 100% shows the gross yield. The order of councils stays the same.</span></p>
     </div>
     <div class="pi-ctl" id="cap-control">
-      <label class="pi-controls-label" for="pi-cap">Rent / local pay</label>
-      <input type="range" class="pi-range pi-cap-input" id="pi-cap" min="0" max="6" step="1" value="6" aria-valuetext="Any share">
-      <output class="pi-budget-value" for="pi-cap" data-draw="cap-value">—</output>
+      <div class="pi-ctl-head">
+        <label class="pi-controls-label" for="pi-cap">Rent / local pay</label>
+        <output class="pi-budget-value" for="pi-cap" data-draw="cap-value">—</output>
+      </div>
+      <input type="range" class="pi-range pi-cap-input" id="pi-cap" min="0" max="6" step="1" value="6" aria-valuetext="Any share" aria-describedby="cap-help">
+      <p class="pi-help" id="cap-help">How much of a local full-time worker's pay a year's rent for these homes would take. About 30% is the usual line for an affordable rent. <span class="pi-how"><b>How to use:</b> drag left to grey out councils where rent takes more than the share you choose; drag all the way right to show every council.</span></p>
     </div>
+    <p class="pi-help pi-controls-note">The headline, map and tables update as you move a slider. Once a slider is selected, the arrow keys move it one step at a time. More detail is under "How the index is worked out" at the bottom of the page.</p>
   </div>
 
   <div class="pi-grid">
